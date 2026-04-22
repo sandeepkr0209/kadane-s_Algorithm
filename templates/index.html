@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kadane's Algorithm – Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --accent: #7c6fef;
+    --accent2: #4dd9ac;
+    --accent3: #f0a832;
+    --text: #e8e8f0;
+    --muted: #888899;
+    --danger: #ef4d6f;
+    --code-bg: #0d0d14;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 56px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(124,111,239,0.15);
+    border: 1px solid rgba(124,111,239,0.3);
+    color: #a99ef5;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    background: linear-gradient(135deg, #e8e8f0 0%, #a99ef5 60%, #4dd9ac 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  .hero-sub {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.6;
+  }
+  .meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .dot { color: var(--accent); }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 64px;
+    padding-bottom: 64px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section:last-child { border-bottom: none; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .step-num {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  h2 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 28px 0 10px;
+  }
+  p { color: #c8c8d8; margin-bottom: 14px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── CALLOUT BOX ── */
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 15px;
+    color: #c0c0d0;
+  }
+  .callout.green { border-left-color: var(--accent2); }
+  .callout.amber { border-left-color: var(--accent3); }
+  .callout strong { color: var(--text); }
+
+  /* ── STEP LIST ── */
+  .steps { list-style: none; margin: 20px 0; }
+  .steps li {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    color: #c0c0d0;
+    font-size: 15px;
+    align-items: flex-start;
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps .n {
+    min-width: 26px; height: 26px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── DRY RUN VISUALISER ── */
+  #viz-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin: 28px 0;
+    overflow: hidden;
+  }
+  #viz-title {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  #array-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-bottom: 20px;
+  }
+  .cell {
+    min-width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    transition: all .25s ease;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .cell .idx {
+    font-size: 9px;
+    color: var(--muted);
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .cell.current {
+    border-color: var(--accent);
+    background: rgba(124,111,239,0.15);
+    color: #a99ef5;
+  }
+  .cell.in-range {
+    border-color: var(--accent2);
+    background: rgba(77,217,172,0.1);
+    color: var(--accent2);
+  }
+  .cell.best {
+    border-color: var(--accent3);
+    background: rgba(240,168,50,0.12);
+    color: var(--accent3);
+  }
+  .cell.current.best {
+    border-color: var(--danger);
+    background: rgba(239,77,111,0.15);
+    color: var(--danger);
+  }
+
+  #stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stat {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .stat-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+  }
+  .stat-val.green { color: var(--accent2); }
+  .stat-val.amber { color: var(--accent3); }
+
+  #log {
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    min-height: 40px;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .log-accent { color: var(--accent); }
+  .log-green { color: var(--accent2); }
+  .log-amber { color: var(--accent3); }
+
+  #controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn:hover { background: var(--border); border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #6a5fdf; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  #speed-wrap {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted); margin-left: auto;
+  }
+  #speed-wrap input { width: 90px; accent-color: var(--accent); }
+
+  #progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width .25s ease;
+    width: 0%;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
+  }
+
+  /* ── CODE TABS ── */
+  .code-section { margin: 28px 0; }
+  .tab-bar {
+    display: flex;
+    gap: 2px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    padding: 6px 6px 0;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 7px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    border-radius: 7px 7px 0 0;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .tab.active {
+    background: var(--surface2);
+    color: var(--text);
+  }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .code-panel {
+    display: none;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 0 0 10px 10px;
+    overflow: auto;
+    position: relative;
+  }
+  .code-panel.active { display: block; }
+  .code-panel pre {
+    padding: 24px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: #c8d8f0;
+    overflow-x: auto;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+    z-index: 2;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Syntax tokens */
+  .kw { color: #a99ef5; font-weight: 600; }
+  .fn { color: #4dd9ac; }
+  .str { color: #f0a832; }
+  .cm { color: #556; font-style: italic; }
+  .num { color: #f07878; }
+  .ty { color: #78c8ef; }
+
+  /* ── COMPLEXITY TABLE ── */
+  .complexity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .cx-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .cx-card h3 { margin-top: 0; margin-bottom: 6px; }
+  .big-O {
+    font-size: 40px;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -2px;
+    margin: 12px 0;
+  }
+  .big-O.time { color: var(--accent); }
+  .big-O.space { color: var(--accent2); }
+  .cx-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  /* comparison table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 20px 0;
+  }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    color: #c0c0d0;
+    vertical-align: middle;
+  }
+  tr:hover td { background: var(--surface2); }
+  .good { color: var(--accent2); font-weight: 600; }
+  .ok   { color: var(--accent3); font-weight: 600; }
+  .bad  { color: var(--danger); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HERO ═══════════ -->
+<div class="hero">
+  <div class="badge">Dynamic Programming · Arrays</div>
+  <h1>Kadane's Algorithm</h1>
+  <p class="hero-sub">A complete guide covering intuition, approach, dry-run visualisation, code in 6 languages, and complexity analysis.</p>
+  <div class="meta">
+    <span class="meta-item"><span class="dot">●</span> Time O(n)</span>
+    <span class="meta-item"><span class="dot">●</span> Space O(1)</span>
+    <span class="meta-item"><span class="dot">●</span> Maximum Subarray Problem</span>
+    <span class="meta-item"><span class="dot">●</span> Greedy / DP</span>
+  </div>
+</div>
+
+
+<!-- ═══════════ 1. INTUITION ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="step-num">1</div>
+    <h2>Intuition</h2>
+  </div>
+
+  <p>Imagine you are a street-food vendor tracking your daily <em>profit or loss</em> over a month. Some days you make money (+), some days you lose money (−). You want to find the <strong>best consecutive streak</strong> — the window of days where your cumulative earnings were the highest.</p>
+
+  <div class="callout">
+    <strong>Real-life analogy:</strong> Say your monthly P&amp;L looks like this:<br><br>
+    Day: &nbsp; 1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; 5 &nbsp; 6 &nbsp; 7 &nbsp; 8 &nbsp; 9<br>
+    P&L: −2 &nbsp;+1 &nbsp;−3 &nbsp;+4 &nbsp;−1 &nbsp;+2 &nbsp;+1 &nbsp;−5 &nbsp;+4<br><br>
+    Intuitively: if you've been on a losing streak <em>that drags your running total below zero</em>, it's better to <strong>start fresh</strong> from today rather than carry the dead weight of those bad days. That's the entire idea behind Kadane's Algorithm.
+  </div>
+
+  <p>Kadane's insight was elegantly simple: at every position <code>i</code>, you have exactly two choices:</p>
+  <ul class="steps">
+    <li><div class="n">A</div><div><strong>Extend</strong> the previous subarray by including <code>arr[i]</code> — do this when the running sum is still positive (worth keeping).</div></li>
+    <li><div class="n">B</div><div><strong>Start fresh</strong> from <code>arr[i]</code> — do this when the running sum has gone negative (the past is a burden, cut it).</div></li>
+  </ul>
+
+  <p>By making this greedy local decision at every step, the algorithm guarantees finding the globally optimal subarray in a single pass — without ever needing to re-examine prior elements.</p>
+
+  <div class="callout green">
+    <strong>Core principle:</strong> A negative prefix can never help a subarray sum. Discard it and restart. Carry forward only what's beneficial.
+  </div>
+</div>
+
+
+<!-- ═══════════ 2. APPROACH ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="step-num">2</div>
+    <h2>Approach</h2>
+  </div>
+
+  <p>Kadane's Algorithm is a single-pass dynamic programming technique. Here is the step-by-step breakdown:</p>
+
+  <ul class="steps">
+    <li><div class="n">1</div><div><strong>Initialise</strong> two variables: <code>current_sum = arr[0]</code> (the best sum ending at the current position) and <code>max_sum = arr[0]</code> (the best sum seen globally so far). Starting from <code>arr[0]</code> rather than <code>0</code> handles all-negative arrays correctly.</div></li>
+    <li><div class="n">2</div><div><strong>Iterate</strong> from index <code>1</code> to <code>n−1</code>. For each element <code>arr[i]</code>, decide: is it better to extend the current subarray (<code>current_sum + arr[i]</code>) or start a brand new subarray from <code>arr[i]</code>? Take the maximum of the two.</div></li>
+    <li><div class="n">3</div><div><strong>Update</strong> <code>current_sum = max(arr[i], current_sum + arr[i])</code>. This single line encodes the entire "extend or restart" decision.</div></li>
+    <li><div class="n">4</div><div><strong>Track</strong> the global best: <code>max_sum = max(max_sum, current_sum)</code>. After each update to <code>current_sum</code>, check whether it's a new all-time high.</div></li>
+    <li><div class="n">5</div><div><strong>Return</strong> <code>max_sum</code> at the end. This is the sum of the maximum subarray.</div></li>
+  </ul>
+
+  <div class="callout amber">
+    <strong>Optional extension — tracking indices:</strong> If you also need to know <em>which</em> subarray produced the maximum sum, maintain <code>start</code>, <code>end</code>, and <code>temp_start</code> variables. Update <code>temp_start = i</code> whenever you restart, and <code>start = temp_start, end = i</code> whenever <code>max_sum</code> is updated.
+  </div>
+
+  <h3>Recurrence</h3>
+  <div class="callout">
+    Let <code>dp[i]</code> = maximum subarray sum <em>ending at</em> index i.<br><br>
+    <code>dp[i] = max(arr[i], dp[i−1] + arr[i])</code><br>
+    <code>answer = max(dp[0], dp[1], ..., dp[n−1])</code><br><br>
+    Kadane's Algorithm computes this in O(1) space by reusing a single variable instead of a full DP array.
+  </div>
+</div>
+
+
+<!-- ═══════════ 3. DRY RUN ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="step-num">3</div>
+    <h2>Dry Run</h2>
+  </div>
+
+  <p>Step through Kadane's Algorithm interactively on the classic example array <code>[-2, 1, -3, 4, -1, 2, 1, -5, 4]</code>. The expected answer is <strong>6</strong>, from subarray <code>[4, -1, 2, 1]</code>.</p>
+
+  <div id="viz-wrap">
+    <div id="viz-title">Interactive Visualiser — Kadane's Algorithm</div>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+    <div id="array-row"></div>
+    <div id="stats">
+      <div class="stat">
+        <div class="stat-label">current_sum</div>
+        <div class="stat-val" id="s-cur">−2</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">max_sum</div>
+        <div class="stat-val green" id="s-max">−2</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">index i</div>
+        <div class="stat-val amber" id="s-idx">0</div>
+      </div>
+    </div>
+    <div id="log">Press <strong>Next Step →</strong> to begin the walkthrough.</div>
+    <div id="controls">
+      <button class="btn primary" id="btn-next">Next Step →</button>
+      <button class="btn" id="btn-auto">▶ Auto Play</button>
+      <button class="btn" id="btn-reset">↺ Reset</button>
+      <div id="speed-wrap">
+        <span>Speed</span>
+        <input type="range" id="speed" min="200" max="1800" value="900" step="100">
+        <span id="speed-label">1×</span>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(124,111,239,0.6)"></div> Current element</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(77,217,172,0.5)"></div> Active subarray</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(240,168,50,0.5)"></div> New max found</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(239,77,111,0.4)"></div> Current = new max</div>
+    </div>
+  </div>
+
+  <h3>Trace Table</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>i</th>
+        <th>arr[i]</th>
+        <th>current_sum</th>
+        <th>max_sum</th>
+        <th>Decision</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td>−2</td><td>−2</td><td>−2</td><td>Init</td></tr>
+      <tr><td>1</td><td>+1</td><td>max(1, −2+1) = <strong class="good">1</strong></td><td>1</td><td>Restart at 1</td></tr>
+      <tr><td>2</td><td>−3</td><td>max(−3, 1−3) = <strong class="bad">−2</strong></td><td>1</td><td>Extend (−2 &gt; −3)</td></tr>
+      <tr><td>3</td><td>+4</td><td>max(4, −2+4) = <strong class="good">4</strong></td><td>4</td><td>Restart at 4 ✦ new max</td></tr>
+      <tr><td>4</td><td>−1</td><td>max(−1, 4−1) = <strong class="ok">3</strong></td><td>4</td><td>Extend</td></tr>
+      <tr><td>5</td><td>+2</td><td>max(2, 3+2) = <strong class="good">5</strong></td><td>5</td><td>Extend ✦ new max</td></tr>
+      <tr><td>6</td><td>+1</td><td>max(1, 5+1) = <strong class="good">6</strong></td><td>6</td><td>Extend ✦ new max</td></tr>
+      <tr><td>7</td><td>−5</td><td>max(−5, 6−5) = <strong class="ok">1</strong></td><td>6</td><td>Extend</td></tr>
+      <tr><td>8</td><td>+4</td><td>max(4, 1+4) = <strong class="good">5</strong></td><td>6</td><td>Extend</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout green">
+    <strong>Result:</strong> Maximum subarray sum = <strong>6</strong>, from subarray <code>[4, −1, 2, 1]</code> (indices 3 to 6).
+  </div>
+
+  <h3>Second Example — All Negative</h3>
+  <p>Array: <code>[-3, -1, -4, -2]</code></p>
+  <table>
+    <thead><tr><th>i</th><th>arr[i]</th><th>current_sum</th><th>max_sum</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>−3</td><td>−3</td><td>−3</td><td>Init</td></tr>
+      <tr><td>1</td><td>−1</td><td>max(−1, −3−1) = <strong class="ok">−1</strong></td><td>−1</td><td>Restart ✦ new max</td></tr>
+      <tr><td>2</td><td>−4</td><td>max(−4, −1−4) = <strong class="bad">−4</strong></td><td>−1</td><td>Restart</td></tr>
+      <tr><td>3</td><td>−2</td><td>max(−2, −4−2) = <strong class="ok">−2</strong></td><td>−1</td><td>Restart</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>Result:</strong> Maximum subarray sum = <strong>−1</strong>. Kadane's correctly returns the least-negative element (the single best element) when all numbers are negative.
+  </div>
+</div>
+
+
+<!-- ═══════════ 4. CODE ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="step-num">4</div>
+    <h2>Code</h2>
+  </div>
+  <p>Clean, idiomatic implementations in all six languages, including the index-tracking variant to recover the actual subarray.</p>
+
+  <div class="code-section">
+    <div class="tab-bar" id="tab-bar">
+      <button class="tab active" data-lang="cpp">C++</button>
+      <button class="tab" data-lang="java">Java</button>
+      <button class="tab" data-lang="py">Python</button>
+      <button class="tab" data-lang="js">JavaScript</button>
+      <button class="tab" data-lang="cs">C#</button>
+      <button class="tab" data-lang="go">Go</button>
+    </div>
+
+    <!-- C++ -->
+    <div class="code-panel active" id="panel-cpp">
+      <button class="copy-btn" onclick="copyCode('panel-cpp')">Copy</button>
+      <pre><span class="cm">// Kadane's Algorithm in C++
+// Returns {maxSum, start, end} of the maximum subarray</span>
+
+<span class="kw">#include</span> <span class="str">&lt;vector&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;climits&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;tuple&gt;</span>
+<span class="kw">using namespace</span> std;
+
+tuple&lt;<span class="ty">int</span>, <span class="ty">int</span>, <span class="ty">int</span>&gt; <span class="fn">kadane</span>(<span class="kw">const</span> vector&lt;<span class="ty">int</span>&gt;&amp; arr) {
+    <span class="ty">int</span> n = arr.size();
+    <span class="ty">int</span> cur = arr[<span class="num">0</span>], maxSum = arr[<span class="num">0</span>];
+    <span class="ty">int</span> start = <span class="num">0</span>, end = <span class="num">0</span>, tempStart = <span class="num">0</span>;
+
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">1</span>; i &lt; n; ++i) {
+        <span class="kw">if</span> (arr[i] &gt; cur + arr[i]) {  <span class="cm">// restart</span>
+            cur = arr[i];
+            tempStart = i;
+        } <span class="kw">else</span> {                        <span class="cm">// extend</span>
+            cur += arr[i];
+        }
+        <span class="kw">if</span> (cur &gt; maxSum) {
+            maxSum = cur;
+            start = tempStart;
+            end = i;
+        }
+    }
+    <span class="kw">return</span> {maxSum, start, end};
+}
+
+<span class="cm">// Usage:
+// auto [sum, s, e] = kadane({-2,1,-3,4,-1,2,1,-5,4});
+// sum == 6, s == 3, e == 6</span>
+</pre>
+    </div>
+
+    <!-- Java -->
+    <div class="code-panel" id="panel-java">
+      <button class="copy-btn" onclick="copyCode('panel-java')">Copy</button>
+      <pre><span class="cm">// Kadane's Algorithm in Java</span>
+
+<span class="kw">public class</span> <span class="ty">Kadane</span> {
+
+    <span class="kw">public static int</span> <span class="fn">maxSubArray</span>(<span class="ty">int</span>[] arr) {
+        <span class="ty">int</span> cur = arr[<span class="num">0</span>];
+        <span class="ty">int</span> maxSum = arr[<span class="num">0</span>];
+
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">1</span>; i &lt; arr.length; i++) {
+            cur = Math.max(arr[i], cur + arr[i]);
+            maxSum = Math.max(maxSum, cur);
+        }
+        <span class="kw">return</span> maxSum;
+    }
+
+    <span class="cm">// Extended: also return the subarray indices</span>
+    <span class="kw">public static int</span>[] <span class="fn">maxSubArrayWithIndices</span>(<span class="ty">int</span>[] arr) {
+        <span class="ty">int</span> cur = arr[<span class="num">0</span>], maxSum = arr[<span class="num">0</span>];
+        <span class="ty">int</span> start = <span class="num">0</span>, end = <span class="num">0</span>, tempStart = <span class="num">0</span>;
+
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">1</span>; i &lt; arr.length; i++) {
+            <span class="kw">if</span> (arr[i] > cur + arr[i]) {
+                cur = arr[i];
+                tempStart = i;
+            } <span class="kw">else</span> {
+                cur += arr[i];
+            }
+            <span class="kw">if</span> (cur > maxSum) {
+                maxSum = cur;
+                start = tempStart;
+                end = i;
+            }
+        }
+        <span class="kw">return new int</span>[]{maxSum, start, end};
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="ty">String</span>[] args) {
+        <span class="ty">int</span>[] arr = {<span class="num">-2, 1, -3, 4, -1, 2, 1, -5, 4</span>};
+        System.out.println(<span class="fn">maxSubArray</span>(arr)); <span class="cm">// 6</span>
+    }
+}</pre>
+    </div>
+
+    <!-- Python -->
+    <div class="code-panel" id="panel-py">
+      <button class="copy-btn" onclick="copyCode('panel-py')">Copy</button>
+      <pre><span class="cm"># Kadane's Algorithm in Python</span>
+
+<span class="kw">def</span> <span class="fn">max_subarray</span>(arr: list[<span class="ty">int</span>]) -> <span class="ty">int</span>:
+    <span class="str">"""Returns the maximum subarray sum."""</span>
+    cur = max_sum = arr[<span class="num">0</span>]
+    <span class="kw">for</span> num <span class="kw">in</span> arr[<span class="num">1</span>:]:
+        cur = max(num, cur + num)
+        max_sum = max(max_sum, cur)
+    <span class="kw">return</span> max_sum
+
+
+<span class="kw">def</span> <span class="fn">max_subarray_with_indices</span>(arr: list[<span class="ty">int</span>]) -> tuple[<span class="ty">int</span>, <span class="ty">int</span>, <span class="ty">int</span>]:
+    <span class="str">"""Returns (max_sum, start_index, end_index)."""</span>
+    cur = max_sum = arr[<span class="num">0</span>]
+    start = end = temp_start = <span class="num">0</span>
+
+    <span class="kw">for</span> i, num <span class="kw">in</span> enumerate(arr[<span class="num">1</span>:], start=<span class="num">1</span>):
+        <span class="kw">if</span> num > cur + num:      <span class="cm"># restart</span>
+            cur = num
+            temp_start = i
+        <span class="kw">else</span>:                    <span class="cm"># extend</span>
+            cur += num
+        <span class="kw">if</span> cur > max_sum:
+            max_sum = cur
+            start, end = temp_start, i
+
+    <span class="kw">return</span> max_sum, start, end
+
+
+<span class="cm"># Example</span>
+arr = [<span class="num">-2, 1, -3, 4, -1, 2, 1, -5, 4</span>]
+s, lo, hi = max_subarray_with_indices(arr)
+<span class="fn">print</span>(s, arr[lo:hi+<span class="num">1</span>])   <span class="cm"># 6, [4, -1, 2, 1]</span></pre>
+    </div>
+
+    <!-- JavaScript -->
+    <div class="code-panel" id="panel-js">
+      <button class="copy-btn" onclick="copyCode('panel-js')">Copy</button>
+      <pre><span class="cm">// Kadane's Algorithm in JavaScript</span>
+
+<span class="cm">/**
+ * @param {number[]} arr
+ * @returns {number} maximum subarray sum
+ */</span>
+<span class="kw">function</span> <span class="fn">maxSubArray</span>(arr) {
+    <span class="kw">let</span> cur = arr[<span class="num">0</span>];
+    <span class="kw">let</span> maxSum = arr[<span class="num">0</span>];
+
+    <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i &lt; arr.length; i++) {
+        cur = Math.max(arr[i], cur + arr[i]);
+        maxSum = Math.max(maxSum, cur);
+    }
+    <span class="kw">return</span> maxSum;
+}
+
+<span class="cm">// Extended: returns { sum, subarray, start, end }</span>
+<span class="kw">function</span> <span class="fn">maxSubArrayDetails</span>(arr) {
+    <span class="kw">let</span> cur = arr[<span class="num">0</span>], maxSum = arr[<span class="num">0</span>];
+    <span class="kw">let</span> start = <span class="num">0</span>, end = <span class="num">0</span>, tempStart = <span class="num">0</span>;
+
+    <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i &lt; arr.length; i++) {
+        <span class="kw">if</span> (arr[i] > cur + arr[i]) {
+            cur = arr[i];
+            tempStart = i;
+        } <span class="kw">else</span> {
+            cur += arr[i];
+        }
+        <span class="kw">if</span> (cur > maxSum) {
+            maxSum = cur;
+            start = tempStart;
+            end = i;
+        }
+    }
+    <span class="kw">return</span> { sum: maxSum, subarray: arr.slice(start, end + <span class="num">1</span>), start, end };
+}
+
+<span class="cm">// Usage</span>
+<span class="fn">console</span>.log(<span class="fn">maxSubArrayDetails</span>([<span class="num">-2, 1, -3, 4, -1, 2, 1, -5, 4</span>]));
+<span class="cm">// { sum: 6, subarray: [4,-1,2,1], start: 3, end: 6 }</span></pre>
+    </div>
+
+    <!-- C# -->
+    <div class="code-panel" id="panel-cs">
+      <button class="copy-btn" onclick="copyCode('panel-cs')">Copy</button>
+      <pre><span class="cm">// Kadane's Algorithm in C#</span>
+
+<span class="kw">using</span> System;
+
+<span class="kw">public class</span> <span class="ty">KadaneAlgorithm</span>
+{
+    <span class="kw">public static int</span> <span class="fn">MaxSubArray</span>(<span class="ty">int</span>[] arr)
+    {
+        <span class="ty">int</span> cur = arr[<span class="num">0</span>];
+        <span class="ty">int</span> maxSum = arr[<span class="num">0</span>];
+
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">1</span>; i &lt; arr.Length; i++)
+        {
+            cur = Math.Max(arr[i], cur + arr[i]);
+            maxSum = Math.Max(maxSum, cur);
+        }
+        <span class="kw">return</span> maxSum;
+    }
+
+    <span class="cm">// Extended: returns tuple (maxSum, startIndex, endIndex)</span>
+    <span class="kw">public static</span> (<span class="ty">int</span> sum, <span class="ty">int</span> start, <span class="ty">int</span> end) <span class="fn">MaxSubArrayWithIndices</span>(<span class="ty">int</span>[] arr)
+    {
+        <span class="ty">int</span> cur = arr[<span class="num">0</span>], maxSum = arr[<span class="num">0</span>];
+        <span class="ty">int</span> start = <span class="num">0</span>, end = <span class="num">0</span>, tempStart = <span class="num">0</span>;
+
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">1</span>; i &lt; arr.Length; i++)
+        {
+            <span class="kw">if</span> (arr[i] > cur + arr[i])
+            {
+                cur = arr[i];
+                tempStart = i;
+            }
+            <span class="kw">else</span> cur += arr[i];
+
+            <span class="kw">if</span> (cur > maxSum)
+            {
+                maxSum = cur;
+                start = tempStart;
+                end = i;
+            }
+        }
+        <span class="kw">return</span> (maxSum, start, end);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">Main</span>()
+    {
+        <span class="ty">int</span>[] arr = { <span class="num">-2, 1, -3, 4, -1, 2, 1, -5, 4</span> };
+        <span class="kw">var</span> result = <span class="fn">MaxSubArrayWithIndices</span>(arr);
+        Console.WriteLine(<span class="str">$"Sum: {result.sum}, [{result.start}..{result.end}]"</span>);
+        <span class="cm">// Sum: 6, [3..6]</span>
+    }
+}</pre>
+    </div>
+
+    <!-- Go -->
+    <div class="code-panel" id="panel-go">
+      <button class="copy-btn" onclick="copyCode('panel-go')">Copy</button>
+      <pre><span class="cm">// Kadane's Algorithm in Go</span>
+
+<span class="kw">package</span> main
+
+<span class="kw">import</span> <span class="str">"fmt"</span>
+
+<span class="cm">// MaxSubArray returns the maximum subarray sum.</span>
+<span class="kw">func</span> <span class="fn">MaxSubArray</span>(arr []<span class="ty">int</span>) <span class="ty">int</span> {
+    cur, maxSum := arr[<span class="num">0</span>], arr[<span class="num">0</span>]
+    <span class="kw">for</span> _, v := <span class="kw">range</span> arr[<span class="num">1</span>:] {
+        <span class="kw">if</span> v > cur+v {
+            cur = v
+        } <span class="kw">else</span> {
+            cur += v
+        }
+        <span class="kw">if</span> cur > maxSum {
+            maxSum = cur
+        }
+    }
+    <span class="kw">return</span> maxSum
+}
+
+<span class="cm">// MaxSubArrayWithIndices also returns the start and end indices.</span>
+<span class="kw">func</span> <span class="fn">MaxSubArrayWithIndices</span>(arr []<span class="ty">int</span>) (<span class="ty">int</span>, <span class="ty">int</span>, <span class="ty">int</span>) {
+    cur, maxSum := arr[<span class="num">0</span>], arr[<span class="num">0</span>]
+    start, end, tempStart := <span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>
+
+    <span class="kw">for</span> i := <span class="num">1</span>; i < len(arr); i++ {
+        <span class="kw">if</span> arr[i] > cur+arr[i] {
+            cur = arr[i]
+            tempStart = i
+        } <span class="kw">else</span> {
+            cur += arr[i]
+        }
+        <span class="kw">if</span> cur > maxSum {
+            maxSum = cur
+            start = tempStart
+            end = i
+        }
+    }
+    <span class="kw">return</span> maxSum, start, end
+}
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+    arr := []<span class="ty">int</span>{<span class="num">-2, 1, -3, 4, -1, 2, 1, -5, 4</span>}
+    sum, s, e := <span class="fn">MaxSubArrayWithIndices</span>(arr)
+    fmt.<span class="fn">Printf</span>(<span class="str">"sum=%d, arr[%d..%d]=%v\n"</span>, sum, s, e, arr[s:e+<span class="num">1</span>])
+    <span class="cm">// sum=6, arr[3..6]=[4 -1 2 1]</span>
+}</pre>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════ 5. COMPLEXITY ═══════════ -->
+<div class="section">
+  <div class="section-header">
+    <div class="step-num">5</div>
+    <h2>Time &amp; Space Complexity</h2>
+  </div>
+
+  <div class="complexity-grid">
+    <div class="cx-card">
+      <h3>Time Complexity</h3>
+      <div class="big-O time">O(n)</div>
+      <div class="cx-desc">A single linear pass through the array. Each element is visited exactly once. No nested loops, no backtracking. For an array of <em>n</em> elements, the algorithm performs exactly <em>n − 1</em> iterations.</div>
+    </div>
+    <div class="cx-card">
+      <h3>Space Complexity</h3>
+      <div class="big-O space">O(1)</div>
+      <div class="cx-desc">Only a constant number of variables are maintained regardless of input size: <code>cur</code>, <code>maxSum</code>, and optionally <code>start</code>, <code>end</code>, <code>tempStart</code>. No auxiliary arrays or recursion stack needed.</div>
+    </div>
+  </div>
+
+  <h3>Why O(n) time?</h3>
+  <p>The outer loop runs from index 1 to n−1. Inside, each operation — the comparison, the addition, the max — is O(1). Total iterations: n−1. Therefore time complexity is <strong>O(n)</strong>.</p>
+
+  <h3>Why O(1) space?</h3>
+  <p>The naïve DP formulation uses a <code>dp[]</code> array of size n to store all subproblem results. Kadane's eliminates this by observing that <code>dp[i]</code> only ever depends on <code>dp[i−1]</code>, so we can replace the entire array with a single rolling variable <code>cur</code>. This is called <strong>space-optimised DP</strong>.</p>
+
+  <h3>Comparison with Alternative Approaches</h3>
+  <table>
+    <thead>
+      <tr><th>Approach</th><th>Time</th><th>Space</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Brute Force (all subarrays)</td>
+        <td class="bad">O(n²)</td>
+        <td class="good">O(1)</td>
+        <td>Check every possible subarray</td>
+      </tr>
+      <tr>
+        <td>Prefix Sum (precompute)</td>
+        <td class="ok">O(n²)</td>
+        <td class="ok">O(n)</td>
+        <td>Uses prefix array + nested loop</td>
+      </tr>
+      <tr>
+        <td>Full DP Table</td>
+        <td class="good">O(n)</td>
+        <td class="bad">O(n)</td>
+        <td>Stores all dp[i] values</td>
+      </tr>
+      <tr>
+        <td><strong>Kadane's Algorithm</strong></td>
+        <td class="good">O(n)</td>
+        <td class="good">O(1)</td>
+        <td><strong>Optimal on both dimensions</strong></td>
+      </tr>
+      <tr>
+        <td>Divide &amp; Conquer</td>
+        <td class="ok">O(n log n)</td>
+        <td class="ok">O(log n)</td>
+        <td>Recursive split-and-merge approach</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout green">
+    <strong>Bottom line:</strong> Kadane's Algorithm is provably optimal for the Maximum Subarray Problem. No algorithm can solve it faster than O(n) since every element must be examined at least once (information-theoretic lower bound). It simultaneously achieves O(1) space — there is no room for improvement on either front.
+  </div>
+
+  <h3>Edge Cases &amp; Gotchas</h3>
+  <ul class="steps">
+    <li><div class="n">!</div><div><strong>All-negative array:</strong> Initialise with <code>arr[0]</code>, not <code>0</code>. If you initialise <code>maxSum = 0</code>, you'll incorrectly return 0 for an all-negative input when the answer should be the least-negative element.</div></li>
+    <li><div class="n">!</div><div><strong>Single element:</strong> Works trivially — both <code>cur</code> and <code>maxSum</code> are set to <code>arr[0]</code> and the loop doesn't execute.</div></li>
+    <li><div class="n">!</div><div><strong>All positive:</strong> The algorithm correctly keeps extending (<code>cur + arr[i]</code> always wins), returning the sum of the entire array.</div></li>
+    <li><div class="n">!</div><div><strong>Integer overflow:</strong> In C++ and Java, be careful with large arrays of large integers. Consider using <code>long</code> / <code>int64_t</code> when the problem constraints require it.</div></li>
+  </ul>
+</div>
+
+
+<script>
+// ── VISUALISER LOGIC ──
+const ARR = [-2, 1, -3, 4, -1, 2, 1, -5, 4];
+const n = ARR.length;
+
+const steps = [];
+
+// Build all steps upfront
+(function buildSteps() {
+  let cur = ARR[0], maxSum = ARR[0];
+  let rangeStart = 0;
+  steps.push({
+    idx: 0,
+    cur, maxSum,
+    rangeStart: 0,
+    isNewMax: true,
+    decision: 'Init — set current_sum = max_sum = arr[0] = <span class="log-accent">−2</span>',
+    freshStart: false
+  });
+
+  for (let i = 1; i < n; i++) {
+    const extended = cur + ARR[i];
+    const fresh = ARR[i] > extended;
+    if (fresh) {
+      cur = ARR[i];
+      rangeStart = i;
+    } else {
+      cur = extended;
+    }
+    const prevMax = maxSum;
+    if (cur > maxSum) maxSum = cur;
+    const isNewMax = maxSum > prevMax;
+    const verb = fresh ? 'Restart' : 'Extend';
+    const maxPart = isNewMax ? ` → <span class="log-amber">✦ new max_sum = ${maxSum}</span>` : ` → max_sum stays <span class="log-green">${maxSum}</span>`;
+    steps.push({
+      idx: i,
+      cur, maxSum,
+      rangeStart,
+      isNewMax,
+      decision: `i=${i}: arr[i]=<span class="log-accent">${ARR[i]}</span> | <strong>${verb}</strong> → current_sum = <span class="log-green">${cur}</span>${maxPart}`,
+      freshStart: fresh
+    });
+  }
+  steps.push({
+    done: true,
+    maxSum: steps[steps.length-1].maxSum,
+    decision: `<span class="log-amber">✦ Done! Maximum subarray sum = <strong>${steps[steps.length-1].maxSum}</strong> (subarray [4, −1, 2, 1])</span>`
+  });
+})();
+
+let stepIdx = -1;
+let autoTimer = null;
+
+function render(s) {
+  document.getElementById('progress-fill').style.width = ((stepIdx + 1) / (steps.length) * 100) + '%';
+
+  if (s.done) {
+    document.getElementById('s-cur').textContent = '—';
+    document.getElementById('s-max').textContent = s.maxSum;
+    document.getElementById('s-idx').textContent = '✓';
+    document.getElementById('log').innerHTML = s.decision;
+    // colour all cells in winner range
+    document.querySelectorAll('.cell').forEach((c, ci) => {
+      c.className = 'cell';
+      if (ci >= 3 && ci <= 6) c.classList.add('in-range');
+    });
+    document.getElementById('btn-next').disabled = true;
+    document.getElementById('btn-auto').disabled = true;
+    return;
+  }
+
+  document.getElementById('s-cur').textContent = s.cur;
+  document.getElementById('s-max').textContent = s.maxSum;
+  document.getElementById('s-idx').textContent = s.idx;
+  document.getElementById('log').innerHTML = s.decision;
+
+  document.querySelectorAll('.cell').forEach((c, ci) => {
+    c.className = 'cell';
+    if (ci === s.idx) {
+      c.classList.add('current');
+      if (s.isNewMax) c.classList.add('best');
+    } else if (ci >= s.rangeStart && ci < s.idx) {
+      c.classList.add('in-range');
+    }
+    if (s.isNewMax && ci >= s.rangeStart && ci < s.idx) {
+      c.classList.remove('in-range');
+      c.classList.add('best');
+    }
+  });
+}
+
+function nextStep() {
+  if (stepIdx >= steps.length - 1) return;
+  stepIdx++;
+  render(steps[stepIdx]);
+}
+
+function reset() {
+  clearAuto();
+  stepIdx = -1;
+  document.getElementById('s-cur').textContent = '—';
+  document.getElementById('s-max').textContent = '—';
+  document.getElementById('s-idx').textContent = '—';
+  document.getElementById('log').innerHTML = 'Press <strong>Next Step →</strong> to begin the walkthrough.';
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('btn-next').disabled = false;
+  document.getElementById('btn-auto').disabled = false;
+  document.querySelectorAll('.cell').forEach(c => c.className = 'cell');
+}
+
+function clearAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  document.getElementById('btn-auto').textContent = '▶ Auto Play';
+}
+
+document.getElementById('btn-next').addEventListener('click', () => {
+  clearAuto();
+  nextStep();
+});
+
+document.getElementById('btn-auto').addEventListener('click', function() {
+  if (autoTimer) { clearAuto(); return; }
+  this.textContent = '⏸ Pause';
+  const ms = parseInt(document.getElementById('speed').value);
+  autoTimer = setInterval(() => {
+    if (stepIdx >= steps.length - 1) { clearAuto(); return; }
+    nextStep();
+  }, ms);
+});
+
+document.getElementById('btn-reset').addEventListener('click', reset);
+
+document.getElementById('speed').addEventListener('input', function() {
+  const ms = parseInt(this.value);
+  const speed = (1800 / ms).toFixed(1);
+  document.getElementById('speed-label').textContent = speed + '×';
+  if (autoTimer) {
+    clearAuto();
+    document.getElementById('btn-auto').textContent = '▶ Auto Play';
+  }
+});
+
+// Build array cells
+const row = document.getElementById('array-row');
+ARR.forEach((v, i) => {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  cell.innerHTML = `<span class="idx">${i}</span>${v > 0 ? '+' + v : v}`;
+  row.appendChild(cell);
+});
+
+// ── CODE TABS ──
+document.getElementById('tab-bar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + btn.dataset.lang).classList.add('active');
+});
+
+function copyCode(panelId) {
+  const text = document.getElementById(panelId).querySelector('pre').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector(`#${panelId} .copy-btn`);
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+</script>
+
+</body>
+</html>
